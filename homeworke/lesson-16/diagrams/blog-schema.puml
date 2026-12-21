@@ -1,0 +1,66 @@
+@startuml blog-schema
+title Blog database schema
+hide circle
+skinparam linetype ortho
+
+entity users {
+  * id : bigserial <<PK>>
+  --
+  * login : text <<UK>>
+  * email : text <<UK>>
+  * display_name : text
+  * password_hash : text
+  * created_at : timestamptz
+}
+
+entity categories {
+  * id : bigserial <<PK>>
+  --
+  * name : text <<UK>>
+  * slug : text <<UK>>
+  description : text
+}
+
+entity articles {
+  * id : bigserial <<PK>>
+  --
+  * author_id : bigint <<FK>>
+  * category_id : bigint <<FK>>
+  * title : text
+  * slug : text <<UK>>
+  * body : text
+  published_at : timestamptz
+  * created_at : timestamptz
+}
+
+entity comments {
+  * id : bigserial <<PK>>
+  --
+  * article_id : bigint <<FK>>
+  * author_id : bigint <<FK>>
+  * body : text
+  * created_at : timestamptz
+}
+
+entity tags {
+  * id : bigserial <<PK>>
+  --
+  * name : text <<UK>>
+  * slug : text <<UK>>
+}
+
+entity article_tags {
+  * article_id : bigint <<PK,FK>>
+  * tag_id : bigint <<PK,FK>>
+  --
+  * added_at : timestamptz
+}
+
+users ||--o{ articles : author_id
+categories ||--o{ articles : category_id
+users ||--o{ comments : author_id
+articles ||--o{ comments : article_id
+articles ||--o{ article_tags : article_id
+tags ||--o{ article_tags : tag_id
+
+@enduml
